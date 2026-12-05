@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Юнит-экономика – река денег</title>
+<meta name="description" content="Простая юнит-экономика: клиенты, направления, маржа и куда утекают деньги. Работает в браузере, данные хранятся у вас.">
+<style>
+:root{
+  --bg:#f6f7f9;--card:#fff;--text:#1b1f24;--muted:#667085;--line:#e4e7ec;--accent:#2563eb;--accent2:#0ea5e9;
+  --good:#15803d;--goodbg:#e8f6ec;--warn:#b45309;--warnbg:#fdf3e2;--bad:#b91c1c;--badbg:#fdecec;--r:14px;
+}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#171a21;--text:#e8eaee;--muted:#98a2b3;--line:#2a2f3a;--accent:#60a5fa;--accent2:#38bdf8;--good:#4ade80;--goodbg:#13281b;--warn:#fbbf24;--warnbg:#2b2312;--bad:#f87171;--badbg:#2d1515}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif;-webkit-text-size-adjust:100%}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 14px}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0 6px}
+.top h1{font-size:17px;margin:0;flex:1 1 auto}
+.top small{color:var(--muted);font-weight:400}
+nav{display:flex;gap:4px;flex-wrap:wrap;padding-bottom:8px}
+nav button{border:0;background:transparent;color:var(--muted);padding:7px 11px;border-radius:999px;font:inherit;cursor:pointer}
+nav button.on{background:var(--accent);color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 0 10px}
+.kpi{background:var(--bg);border-radius:10px;padding:6px 10px}
+.kpi b{display:block;font-size:16px}
+.kpi span{color:var(--muted);font-size:12px}
+@media (max-width:560px){.kpis{grid-template-columns:repeat(2,1fr)}header{position:static}.mob{display:block!important}}
+.mob{display:none}
+main{padding:16px 0 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
+h2{font-size:18px;margin:0 0 4px}
+h3{font-size:15px;margin:0 0 8px}
+.muted{color:var(--muted)}
+.hint{color:var(--muted);font-size:13px;margin:2px 0 0}
+.demo{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:8px 12px;margin-bottom:12px;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+label.f{display:block}
+label.f > span{display:block;font-size:13px;font-weight:600;margin-bottom:3px}
+input,select,textarea{width:100%;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:0}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--text);padding:8px 13px;border-radius:10px;font:inherit;cursor:pointer}
+.btn.p{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.d{color:var(--bad)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sp{flex:1}
+details.client{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;background:var(--card)}
+details.client > summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+details.client > summary::-webkit-details-marker{display:none}
+details.client .body{padding:0 14px 14px}
+.cname{font-weight:600;flex:1 1 160px}
+.pill{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--bg);color:var(--muted);white-space:nowrap}
+.g{background:var(--goodbg);color:var(--good)}.y{background:var(--warnbg);color:var(--warn)}.r{background:var(--badbg);color:var(--bad)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th,.tbl td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.tbl th{font-size:12px;color:var(--muted);font-weight:600}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.flow td:first-child{padding-left:4px}
+.flow tr.tot td{font-weight:700;border-top:2px solid var(--text)}
+.flow tr.sub td:first-child{padding-left:22px;color:var(--muted)}
+.calc{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}
+.calc div{background:var(--bg);border-radius:10px;padding:8px 10px}
+.calc b{display:block}
+.calc span{font-size:12px;color:var(--muted)}
+.sankey{min-width:680px;width:100%;height:auto;display:block}
+.help h3{margin-top:14px}
+.help dt{font-weight:700;margin-top:10px}
+.help dd{margin:2px 0 0;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:9px 16px;border-radius:10px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+.empty{text-align:center;padding:26px 10px;color:var(--muted)}
+.bar{height:8px;background:var(--bg);border-radius:9px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--accent)}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:10px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top"><h1 id="title">Юнит-экономика <small>– река денег</small></h1></div>
+    <nav id="nav"></nav>
+    <div class="kpis" id="kpis"></div>
+  </div>
+</header>
+<main class="wrap" id="main"></main>
+<footer class="wrap"><a href="../" style="color:inherit">Инструменты RADEXO</a> · Данные хранятся только в этом браузере. Для переноса и бэкапа – вкладка «Данные» → экспорт.</footer>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+const KEY='unitRiver.v1';
+const TABS=[['river','Река'],['clients','Клиенты'],['dirs','Направления'],['settings','Настройки'],['data','Данные'],['help','Как пользоваться']];
+const uid=()=>Math.random().toString(36).slice(2,9);
+const num=v=>{if(v===null||v===undefined||v==='')return 0;const n=Number(String(v).replace(/\s/g,'').replace(',','.'));return isFinite(n)?n:0};
+const NF=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:0});
+const rub=v=>v===null||v===undefined||!isFinite(v)?'–':NF.format(Math.round(v))+' ₽';
+const pct=v=>v===null||v===undefined||!isFinite(v)?'–':(Math.round(v*1000)/10).toString().replace('.',',')+' %';
+const x1=v=>v===null||v===undefined||!isFinite(v)?'–':(Math.round(v*10)/10).toString().replace('.',',');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function blank(){return{version:1,demo:false,settings:{bizName:'',hourCost:1500,capacity:120,taxPct:6,lifetime:12,allocate:'revenue',targetNet:0,good:40,ok:20},overhead:[],directions:[],clients:[]}}
+function demo(){
+  const s=blank();s.demo=true;s.settings.bizName='Пример: студия «Маяк»';s.settings.targetNet=400000;s.settings.capacity=180;
+  const d=[{id:uid(),name:'Пример: Маркетинг'},{id:uid(),name:'Пример: Сайты'},{id:uid(),name:'Пример: IT-поддержка'}];s.directions=d;
+  s.overhead=[{id:uid(),name:'Пример: аренда и связь',amount:25000},{id:uid(),name:'Пример: сервисы и подписки',amount:15000},{id:uid(),name:'Пример: бухгалтерия',amount:10000}];
+  const c=(n,di,b,rev,h,rate,ctr,svc,cac,life)=>({id:uid(),name:n,dir:d[di].id,billing:b,revenue:rev,hours:h,rate:rate,contractors:ctr,services:svc,cac:cac,lifetime:life,note:''});
+  s.clients=[c('Пример: кофейня',0,'fixed',60000,14,0,8000,3000,20000,12),c('Пример: автосервис',0,'fixed',80000,25,0,15000,5000,35000,9),
+    c('Пример: стоматология',1,'fixed',150000,45,0,40000,4000,30000,0),c('Пример: магазин одежды',1,'fixed',90000,35,0,10000,2000,25000,0),
+    c('Пример: склад',2,'hourly',0,30,2500,0,1500,10000,24),c('Пример: бухгалтерия «Плюс»',2,'hourly',0,12,2500,0,500,5000,24)];
+  return s;
+}
+let S;try{S=JSON.parse(localStorage.getItem(KEY))||null}catch(e){S=null}
+if(!S){S=demo()}
+normalize();
+let tab=location.hash.slice(1)||'river';if(!TABS.find(t=>t[0]===tab))tab='river';
+function normalize(){const b=blank();S.settings=Object.assign(b.settings,S.settings||{});S.overhead=S.overhead||[];S.directions=S.directions||[];S.clients=S.clients||[]}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2200)}
+
+/* ---------- расчёт ---------- */
+function calc(){
+  const st=S.settings,hc=num(st.hourCost),tax=num(st.taxPct)/100;
+  const overhead=S.overhead.reduce((a,o)=>a+num(o.amount),0);
+  const cl=S.clients.map(c=>{
+    const hours=num(c.hours),rev=c.billing==='hourly'?hours*num(c.rate):num(c.revenue);
+    const labor=hours*hc,ctr=num(c.contractors),svc=num(c.services),tx=rev*tax;
+    const direct=labor+ctr+svc+tx,margin=rev-direct;
+    return{c,rev,hours,labor,ctr,svc,tx,direct,margin,mPct:rev>0?margin/rev:null,eff:hours>0?rev/hours:null}
+  });
+  const T={rev:0,hours:0,labor:0,ctr:0,svc:0,tx:0,direct:0,margin:0};
+  cl.forEach(x=>{for(const k in T)T[k]+=x[k]});
+  cl.forEach(x=>{
+    const share=st.allocate==='hours'?(T.hours>0?x.hours/T.hours:0):(T.rev>0?x.rev/T.rev:0);
+    x.oh=overhead*share;x.net=x.margin-x.oh;
+    const life=num(x.c.lifetime)||num(st.lifetime);x.life=life||null;
+    x.ltv=life>0?x.margin*life:null;const cac=num(x.c.cac);x.cac=cac||null;
+    x.ltvCac=cac>0&&x.ltv!==null?x.ltv/cac:null;x.payback=cac>0&&x.margin>0?cac/x.margin:null;
+  });
+  const dirs=S.directions.map(d=>({d,name:d.name}));const nodir={d:{id:'',name:'Без направления'},name:'Без направления'};
+  const dmap=new Map(dirs.map(x=>[x.d.id,x]));
+  const groups=[...dirs];
+  cl.forEach(x=>{if(!dmap.has(x.c.dir)){if(!groups.includes(nodir))groups.push(nodir)}});
+  groups.forEach(g=>{const xs=cl.filter(x=>(dmap.has(x.c.dir)?x.c.dir:'')===g.d.id);g.clients=xs;
+    ['rev','hours','labor','ctr','svc','tx','direct','margin','oh','net'].forEach(k=>g[k]=xs.reduce((a,x)=>a+x[k],0));
+    g.mPct=g.rev>0?g.margin/g.rev:null;g.eff=g.hours>0?g.rev/g.hours:null;g.share=T.rev>0?g.rev/T.rev:null;g.n=xs.length;g.avg=xs.length?g.rev/xs.length:null});
+  const net=T.margin-overhead,gmPct=T.rev>0?T.margin/T.rev:null,cap=num(st.capacity);
+  const target=num(st.targetNet);
+  const need=target>0&&gmPct>0?(target+overhead)/gmPct:null;
+  return{cl,groups,T,overhead,net,gmPct,netPct:T.rev>0?net/T.rev:null,util:cap>0?T.hours/cap:null,cap,target,need,gap:target>0?target-net:null};
+}
+function tone(p){if(p===null)return'';const s=S.settings;return p*100>=num(s.good)?'g':p*100>=num(s.ok)?'y':'r'}
+function toneLC(v){if(v===null)return'';return v>=3?'g':v>=1?'y':'r'}
+
+/* ---------- шапка ---------- */
+function renderNav(){document.getElementById('nav').innerHTML=TABS.map(t=>`<button class="${t[0]===tab?'on':''}" data-tab="${t[0]}">${t[1]}</button>`).join('');
+  document.getElementById('title').innerHTML=`${esc(S.settings.bizName||'Юнит-экономика')} <small>– река денег за месяц</small>`}
+function renderKpis(){const R=calc();document.getElementById('kpis').innerHTML=
+  `<div class="kpi"><span>Выручка</span><b class="num">${rub(R.T.rev)}</b></div>
+   <div class="kpi"><span>Маржа (до накладных)</span><b class="num">${rub(R.T.margin)}</b></div>
+   <div class="kpi"><span>Чистыми</span><b class="num" style="color:${R.net<0?'var(--bad)':'inherit'}">${rub(R.net)}</b></div>
+   <div class="kpi"><span>Загрузка часов</span><b class="num">${pct(R.util)}</b></div>`}
+
+/* ---------- река ---------- */
+function sankey(R){
+  const W=1000,H=420,nodeW=12,gap=10,padT=10;
+  const cls=R.cl.filter(x=>x.rev>0);if(!cls.length)return'';
+  const grp=R.groups.filter(g=>g.rev>0);
+  const costs=[['Время команды',R.T.labor],['Подрядчики',R.T.ctr],['Прямые расходы',R.T.svc],['Налог',R.T.tx],['Накладные',R.overhead]];
+  let outs=costs.filter(c=>c[1]>0).map(c=>({name:c[0],v:c[1],real:c[1]}));
+  const totCost=outs.reduce((a,o)=>a+o.v,0);
+  if(R.net>0)outs.push({name:'Прибыль',v:R.net,real:R.net,profit:true});
+  else if(totCost>0){const k=R.T.rev/totCost;outs.forEach(o=>o.v=o.v*k)}
+  const cols=[cls.map(x=>({name:x.c.name,v:x.rev,key:x.c.id})),grp.map(g=>({name:g.name,v:g.rev,key:g.d.id})),[{name:'Выручка',v:R.T.rev,key:'T'}],outs.map((o,i)=>({name:o.name,v:o.v,real:o.real,key:'o'+i,profit:o.profit}))];
+  const maxN=Math.max(...cols.map(c=>c.length));const scale=(H-padT*2-gap*(maxN-1))/R.T.rev;
+  const xs=[270,470,630,730];
+  cols.forEach((col,ci)=>{const tot=col.reduce((a,n)=>a+n.v*scale,0)+gap*(col.length-1);let y=padT+(H-padT*2-tot)/2;col.forEach(n=>{n.x=xs[ci];n.y=y;n.h=Math.max(n.v*scale,1.5);n.oo=0;n.io=0;y+=n.h+gap})});
+  const links=[];
+  const dirKey=x=>R.groups.find(g=>g.clients.includes(x)).d.id;
+  cls.forEach(x=>links.push([cols[0].find(n=>n.key===x.c.id),cols[1].find(n=>n.key===dirKey(x)),x.rev]));
+  grp.forEach(g=>links.push([cols[1].find(n=>n.key===g.d.id),cols[2][0],g.rev]));
+  cols[3].forEach(o=>links.push([cols[2][0],o,o.v]));
+  const pal=['#2563eb','#f59e0b','#0ea5e9','#8b5cf6','#10b981','#ef4444','#64748b'];
+  const dColor=k=>{const i=grp.findIndex(g=>g.d.id===k);return pal[i%pal.length]};
+  let p='';
+  links.forEach(([a,b,v])=>{const w=Math.max(v*scale,1);const y1=a.y+a.oo+w/2,y2=b.y+b.io+w/2;a.oo+=w;b.io+=w;const x1=a.x+nodeW,x2=b.x,mx=(x1+x2)/2;
+    let col='#94a3b8';if(cols[0].includes(a))col=dColor(b.key);else if(cols[1].includes(a))col=dColor(a.key);else if(b.profit)col='#16a34a';else col='#ef4444';
+    p+=`<path d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}" stroke="${col}" stroke-opacity=".28" stroke-width="${w}" fill="none"/>`});
+  cols.forEach((col,ci)=>col.forEach(n=>{let fill=ci===1?dColor(n.key):ci===0?'#94a3b8':ci===2?'#334155':(n.profit?'#16a34a':'#ef4444');
+    p+=`<rect x="${n.x}" y="${n.y}" width="${nodeW}" height="${n.h}" rx="3" fill="${fill}"/>`;
+    const val=rub(n.real!==undefined?n.real:n.v);const ty=n.y+n.h/2;
+    if(ci===0)p+=`<text x="${n.x-8}" y="${ty}" text-anchor="end" dominant-baseline="middle" font-size="14" fill="currentColor">${esc(n.name)} <tspan fill-opacity=".6">${val}</tspan></text>`;
+    else if(ci===3)p+=`<text x="${n.x+nodeW+8}" y="${ty}" dominant-baseline="middle" font-size="14" fill="currentColor">${esc(n.name)} <tspan fill-opacity=".6">${val}</tspan></text>`;
+    else p+=`<text x="${n.x+nodeW/2}" y="${n.y-4}" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">${esc(n.name)}</text>`}));
+  return`<div class="scroll"><svg class="sankey" viewBox="0 -14 ${W} ${H+20}" role="img" aria-label="Река денег">${p}</svg></div>`;
+}
+function riverTab(){const R=calc(),st=S.settings;
+  let h=S.demo?`<div class="demo">Сейчас открыт пример с выдуманными цифрами. Чтобы вести свои – «Данные» → «Начать с пустого шаблона».</div>`:'';
+  if(!S.clients.length)return h+`<div class="card empty">Пока нет клиентов.<br><br><button class="btn p" data-act="goClients">Добавить первого клиента</button></div>`;
+  h+=`<div class="card"><h2>Река: откуда приходят деньги и куда утекают</h2><p class="hint">Слева клиенты (притоки), дальше направления, в центре вся выручка, справа – на что она расходится. Зелёное – то, что остаётся вам.</p><p class="hint mob">На телефоне схему можно листать вбок →</p>${sankey(R)}${R.net<=0?'<p class="hint" style="color:var(--bad)">Расходы больше выручки: справа показаны доли расходов, прибыли нет.</p>':''}</div>`;
+  h+=`<div class="card"><h2>Поток за месяц</h2><div class="scroll"><table class="tbl flow">
+  <tr><td>Выручка</td><td class="num">${rub(R.T.rev)}</td><td class="num muted">100 %</td></tr>
+  <tr class="sub"><td>– время (часы × себестоимость часа)</td><td class="num">${rub(R.T.labor)}</td><td class="num muted">${pct(R.T.rev?R.T.labor/R.T.rev:null)}</td></tr>
+  <tr class="sub"><td>– подрядчики</td><td class="num">${rub(R.T.ctr)}</td><td class="num muted">${pct(R.T.rev?R.T.ctr/R.T.rev:null)}</td></tr>
+  <tr class="sub"><td>– сервисы и прямые расходы</td><td class="num">${rub(R.T.svc)}</td><td class="num muted">${pct(R.T.rev?R.T.svc/R.T.rev:null)}</td></tr>
+  <tr class="sub"><td>– налог ${x1(num(st.taxPct))} %</td><td class="num">${rub(R.T.tx)}</td><td class="num muted">${pct(R.T.rev?R.T.tx/R.T.rev:null)}</td></tr>
+  <tr class="tot"><td>Маржа (вклад клиентов)</td><td class="num">${rub(R.T.margin)}</td><td class="num">${pct(R.gmPct)}</td></tr>
+  <tr class="sub"><td>– накладные (аренда, офис, общие сервисы)</td><td class="num">${rub(R.overhead)}</td><td class="num muted">${pct(R.T.rev?R.overhead/R.T.rev:null)}</td></tr>
+  <tr class="tot"><td>Чистыми</td><td class="num" style="color:${R.net<0?'var(--bad)':'var(--good)'}">${rub(R.net)}</td><td class="num">${pct(R.netPct)}</td></tr></table></div>
+  <div class="calc">
+   <div><span>Часов в работе / доступно</span><b class="num">${x1(R.T.hours)} / ${x1(R.cap)}</b><div class="bar"><i style="width:${Math.min(100,(R.util||0)*100)}%"></i></div></div>
+   <div><span>Средняя ставка часа (выручка ÷ часы)</span><b class="num">${rub(R.T.hours?R.T.rev/R.T.hours:null)}</b></div>
+   <div><span>Точка безубыточности (выручка)</span><b class="num">${rub(R.gmPct>0?R.overhead/R.gmPct:null)}</b></div>
+   <div><span>Клиентов</span><b class="num">${S.clients.length}</b></div>
+  </div></div>`;
+  if(R.target>0)h+=`<div class="card"><h2>Цель: ${rub(R.target)} чистыми</h2><div class="calc">
+   <div><span>Сейчас чистыми</span><b class="num">${rub(R.net)}</b></div>
+   <div><span>Не хватает</span><b class="num">${rub(Math.max(0,R.gap))}</b></div>
+   <div><span>Нужна выручка при текущей марже</span><b class="num">${rub(R.need)}</b></div>
+   <div><span>Это часов при текущей ставке</span><b class="num">${R.need&&R.T.hours?x1(R.need/(R.T.rev/R.T.hours)):'–'}</b></div></div>
+   <p class="hint">Нужная выручка = (цель + накладные) ÷ маржа %. Если часов выходит больше, чем есть, – поднимать ставку, отдавать работу подрядчикам или продавать продукт, а не часы.</p></div>`;
+  const top=[...R.cl].sort((a,b)=>b.net-a.net);
+  h+=`<div class="card"><h2>Кто сколько приносит</h2><p class="hint">Отсортировано по вкладу после накладных. Красные – клиенты, на которых вы работаете почти бесплатно или в минус.</p><div class="scroll"><table class="tbl"><tr><th>Клиент</th><th>Выручка</th><th>Маржа</th><th>Маржа %</th><th>Ставка часа</th><th>После накладных</th><th>LTV ÷ CAC</th></tr>
+  ${top.map(x=>`<tr><td>${esc(x.c.name)}</td><td class="num">${rub(x.rev)}</td><td class="num">${rub(x.margin)}</td><td><span class="pill ${tone(x.mPct)}">${pct(x.mPct)}</span></td><td class="num">${rub(x.eff)}</td><td class="num">${rub(x.net)}</td><td><span class="pill ${toneLC(x.ltvCac)}">${x1(x.ltvCac)}</span></td></tr>`).join('')}</table></div></div>`;
+  return h;
+}
+
+/* ---------- клиенты ---------- */
+function field(id,k,label,hint,val,type='number'){return`<label class="f"><span>${label}</span><input data-c="${id}" data-k="${k}" type="${type}" ${type==='number'?'inputmode="decimal" min="0" step="any"':''} value="${esc(val??'')}" placeholder="0"><p class="hint">${hint}</p></label>`}
+function clientHead(x){return`<span class="cname">${esc(x.c.name||'Без названия')}</span><span class="pill num">${rub(x.rev)}</span><span class="pill num ${tone(x.mPct)}">маржа ${pct(x.mPct)}</span><span class="pill num">${x1(x.hours)} ч</span>`}
+function clientsTab(){const R=calc();
+  let h=(S.demo?`<div class="demo">Это пример. Свои данные – «Данные» → «Начать с пустого шаблона».</div>`:'')+`<div class="card"><div class="row"><div class="sp"><h2>Клиенты</h2><p class="hint">Один клиент – одна карточка. Цифры за обычный месяц. Нажмите на клиента, чтобы открыть.</p></div><button class="btn p" data-act="addClient">+ Клиент</button></div></div>`;
+  if(!S.directions.length)h+=`<div class="card hint">Совет: сначала заведите направления (вкладка «Направления»), чтобы раскладывать клиентов по ним.</div>`;
+  if(!R.cl.length)return h+`<div class="card empty">Клиентов пока нет – нажмите «+ Клиент».</div>`;
+  R.cl.forEach(x=>{const c=x.c;
+    h+=`<details class="client" ${c.id===openId?'open':''} data-id="${c.id}"><summary id="ch-${c.id}">${clientHead(x)}</summary><div class="body"><div class="grid">
+    <label class="f"><span>Название</span><input data-c="${c.id}" data-k="name" value="${esc(c.name)}"><p class="hint">Как вы его называете.</p></label>
+    <label class="f"><span>Направление</span><select data-c="${c.id}" data-k="dir"><option value="">– без направления –</option>${S.directions.map(d=>`<option value="${d.id}" ${d.id===c.dir?'selected':''}>${esc(d.name)}</option>`).join('')}</select><p class="hint">Какой услугой он к вам приходит.</p></label>
+    <label class="f"><span>Как платит</span><select data-c="${c.id}" data-k="billing"><option value="fixed" ${c.billing!=='hourly'?'selected':''}>Фикс в месяц (абонентка)</option><option value="hourly" ${c.billing==='hourly'?'selected':''}>Почасово</option></select><p class="hint">Почасово – выручка = часы × ставка.</p></label>
+    ${c.billing==='hourly'?field(c.id,'rate','Ставка часа для клиента, ₽','Сколько берёте с клиента за час.',c.rate):field(c.id,'revenue','Выручка в месяц, ₽','Сколько клиент платит вам в месяц.',c.revenue)}
+    ${field(c.id,'hours','Часов в месяц','Сколько часов вы и команда реально тратите, включая переписку и созвоны.',c.hours)}
+    ${field(c.id,'contractors','Подрядчики, ₽/мес','Что платите фрилансерам и подрядчикам за этого клиента.',c.contractors)}
+    ${field(c.id,'services','Сервисы и прямые расходы, ₽/мес','Подписки, боты, хостинг, реклама – только то, что тратите именно на него.',c.services)}
+    ${field(c.id,'cac','CAC – цена привлечения, ₽','Необязательно. Сколько потратили, чтобы его получить: реклама, комиссия, ваши часы на продажу.',c.cac)}
+    ${field(c.id,'lifetime','Срок жизни, мес','Необязательно. Сколько месяцев клиент с вами (или ожидаете). Пусто – берётся из настроек.',c.lifetime)}
+    <label class="f"><span>Заметка</span><input data-c="${c.id}" data-k="note" value="${esc(c.note)}" placeholder=""><p class="hint">Что угодно: условия, договор.</p></label>
+    </div><div class="calc" id="cc-${c.id}">${clientCalc(x)}</div>
+    <div class="row" style="margin-top:12px"><button class="btn" data-act="dupClient" data-id="${c.id}">Дублировать</button><span class="sp"></span><button class="btn d" data-act="delClient" data-id="${c.id}">Удалить</button></div></div></details>`});
+  return h;
+}
+function clientCalc(x){return`<div><span>Выручка</span><b class="num">${rub(x.rev)}</b></div><div><span>Себестоимость времени</span><b class="num">${rub(x.labor)}</b></div><div><span>Налог</span><b class="num">${rub(x.tx)}</b></div>
+ <div><span>Маржа</span><b class="num">${rub(x.margin)}</b></div><div><span>Маржинальность</span><b class="num"><span class="pill ${tone(x.mPct)}">${pct(x.mPct)}</span></b></div><div><span>Ваша ставка часа по факту</span><b class="num">${rub(x.eff)}</b></div>
+ <div><span>Доля накладных</span><b class="num">${rub(x.oh)}</b></div><div><span>После накладных</span><b class="num">${rub(x.net)}</b></div>
+ <div><span>LTV (маржа × срок)</span><b class="num">${rub(x.ltv)}</b></div><div><span>LTV ÷ CAC</span><b class="num"><span class="pill ${toneLC(x.ltvCac)}">${x1(x.ltvCac)}</span></b></div><div><span>CAC окупится за, мес</span><b class="num">${x1(x.payback)}</b></div>`}
+let openId=null;
+
+/* ---------- направления ---------- */
+function dirsTab(){const R=calc();
+  let h=`<div class="card"><div class="row"><div class="sp"><h2>Направления</h2><p class="hint">Направление – это услуга или продукт: «Маркетинг», «Сайты», «Поддержка». Клиенты сами суммируются в своё направление.</p></div><button class="btn p" data-act="addDir">+ Направление</button></div>`;
+  if(S.directions.length)h+=`<div style="margin-top:12px">${S.directions.map(d=>`<div class="row" style="margin-bottom:8px"><input data-d="${d.id}" value="${esc(d.name)}" style="flex:1"><button class="btn d" data-act="delDir" data-id="${d.id}">Удалить</button></div>`).join('')}</div>`;
+  h+=`</div>`;
+  if(R.groups.length)h+=`<div class="card"><h3>Юнитка по направлениям</h3><div class="scroll"><table class="tbl"><tr><th>Направление</th><th>Клиентов</th><th>Выручка</th><th>Доля</th><th>Часы</th><th>Ставка часа</th><th>Маржа</th><th>Маржа %</th><th>После накладных</th></tr>
+  ${R.groups.map(g=>`<tr><td>${esc(g.name)}</td><td class="num">${g.n}</td><td class="num">${rub(g.rev)}</td><td class="num">${pct(g.share)}</td><td class="num">${x1(g.hours)}</td><td class="num">${rub(g.eff)}</td><td class="num">${rub(g.margin)}</td><td><span class="pill ${tone(g.mPct)}">${pct(g.mPct)}</span></td><td class="num">${rub(g.net)}</td></tr>`).join('')}
+  <tr style="font-weight:700"><td>Итого</td><td class="num">${R.cl.length}</td><td class="num">${rub(R.T.rev)}</td><td class="num">${pct(R.T.rev?1:null)}</td><td class="num">${x1(R.T.hours)}</td><td class="num">${rub(R.T.hours?R.T.rev/R.T.hours:null)}</td><td class="num">${rub(R.T.margin)}</td><td>${pct(R.gmPct)}</td><td class="num">${rub(R.net)}</td></tr></table></div>
+  <p class="hint">Сравнивайте ставку часа и маржу %: где они выше – туда стоит вести продажи.</p></div>`;
+  return h;
+}
+
+/* ---------- настройки ---------- */
+function sfield(k,label,hint){return`<label class="f"><span>${label}</span><input data-s="${k}" type="number" inputmode="decimal" step="any" value="${esc(S.settings[k])}"><p class="hint">${hint}</p></label>`}
+function settingsTab(){const st=S.settings;
+  return`<div class="card"><h2>Настройки</h2><p class="hint">Значения по умолчанию – допущения. Поменяйте под себя, всё пересчитается сразу.</p><div class="grid" style="margin-top:12px">
+  <label class="f"><span>Название бизнеса</span><input data-s="bizName" value="${esc(st.bizName)}"><p class="hint">Показывается в шапке.</p></label>
+  ${sfield('hourCost','Себестоимость часа, ₽','Во сколько вам обходится час работы: зарплата себе и команде ÷ рабочие часы. По умолчанию 1 500 ₽ – допущение.')}
+  ${sfield('capacity','Доступно часов в месяц','Сколько часов в месяц реально можно продать. По умолчанию 120 – допущение (≈ 6 ч в день).')}
+  ${sfield('taxPct','Налог с выручки, %','По умолчанию 6 % – как УСН «доходы». Если у вас другой режим – поменяйте.')}
+  ${sfield('lifetime','Срок жизни клиента по умолчанию, мес','Для LTV, если у клиента не указан свой. По умолчанию 12 – допущение.')}
+  ${sfield('targetNet','Цель чистыми в месяц, ₽','Необязательно. Покажет, сколько не хватает и сколько нужно выручки.')}
+  <label class="f"><span>Как делить накладные</span><select data-s="allocate"><option value="revenue" ${st.allocate!=='hours'?'selected':''}>Пропорционально выручке</option><option value="hours" ${st.allocate==='hours'?'selected':''}>Пропорционально часам</option></select><p class="hint">Чтобы видеть, сколько остаётся с клиента после общих расходов.</p></label>
+  ${sfield('good','Хорошая маржа от, %','Зелёный цвет. По умолчанию 40 %.')}
+  ${sfield('ok','Терпимая маржа от, %','Жёлтый. Ниже – красный. По умолчанию 20 %.')}
+  </div></div>
+  <div class="card"><div class="row"><div class="sp"><h2>Накладные в месяц</h2><p class="hint">Общие расходы, которые не относятся к конкретному клиенту: аренда, бухгалтерия, общие подписки, ваша учёба.</p></div><button class="btn p" data-act="addOh">+ Статья</button></div>
+  <div style="margin-top:12px">${S.overhead.map(o=>`<div class="row" style="margin-bottom:8px"><input data-o="${o.id}" data-k="name" value="${esc(o.name)}" placeholder="Статья" style="flex:2 1 160px"><input data-o="${o.id}" data-k="amount" type="number" inputmode="decimal" value="${esc(o.amount)}" placeholder="₽ в месяц" style="flex:1 1 110px"><button class="btn d" data-act="delOh" data-id="${o.id}">✕</button></div>`).join('')||'<p class="hint">Пока нет статей.</p>'}</div>
+  <p class="hint">Итого накладных: <b class="num" id="ohTot">${rub(S.overhead.reduce((a,o)=>a+num(o.amount),0))}</b></p></div>`;
+}
+
+/* ---------- данные ---------- */
+const CSVH=['Клиент','Направление','Как платит','Выручка в месяц','Часов в месяц','Ставка часа','Подрядчики','Сервисы и прямые','CAC','Срок жизни, мес','Заметка'];
+function dataTab(){return`<div class="card"><h2>Данные</h2><p class="hint">Всё хранится только в этом браузере. Сохраняйте файл-копию, чтобы не потерять и перенести на другое устройство.</p>
+  <h3 style="margin-top:14px">Начать</h3><div class="row"><button class="btn p" data-act="blank">Начать с пустого шаблона</button><button class="btn" data-act="demo">Загрузить пример</button></div>
+  <h3 style="margin-top:14px">Бэкап целиком (JSON)</h3><div class="row"><button class="btn" data-act="expJson">Скачать JSON</button><label class="btn">Загрузить JSON<input type="file" accept=".json,application/json" data-imp="json" hidden></label></div>
+  <h3 style="margin-top:14px">Клиенты таблицей (CSV, открывается в Excel и Google Таблицах)</h3><div class="row"><button class="btn" data-act="expCsv">Скачать CSV с расчётами</button><button class="btn" data-act="tplCsv">Пустой CSV-шаблон</button><label class="btn">Загрузить CSV<input type="file" accept=".csv,text/csv" data-imp="csv" hidden></label></div>
+  <p class="hint">CSV-загрузка добавляет клиентов к текущим. Колонки: ${CSVH.join('; ')}. «Как платит»: «фикс» или «почасово».</p></div>`}
+function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+const csvCell=v=>{const s=String(v??'');return/[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+function expCsv(){const R=calc();const H=[...CSVH,'Выручка факт','Маржа','Маржа %','Ставка часа факт','После накладных','LTV','LTV/CAC'];
+  const dn=id=>(S.directions.find(d=>d.id===id)||{}).name||'';
+  const rows=R.cl.map(x=>{const c=x.c;return[c.name,dn(c.dir),c.billing==='hourly'?'почасово':'фикс',c.revenue,c.hours,c.rate,c.contractors,c.services,c.cac,c.lifetime,c.note,Math.round(x.rev),Math.round(x.margin),x.mPct===null?'':(x.mPct*100).toFixed(1),x.eff===null?'':Math.round(x.eff),Math.round(x.net),x.ltv===null?'':Math.round(x.ltv),x.ltvCac===null?'':x.ltvCac.toFixed(2)].map(csvCell).join(';')});
+  dl('unit-economics.csv','\ufeff'+[H.join(';'),...rows].join('\n'),'text/csv')}
+function parseCsv(t){t=t.replace(/^\ufeff/,'');const sep=(t.split('\n')[0].match(/;/g)||[]).length>=(t.split('\n')[0].match(/,/g)||[]).length?';':',';
+  const out=[];let row=[],cell='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){cell+='"';i++}else q=false}else cell+=ch}else if(ch==='"')q=true;else if(ch===sep){row.push(cell);cell=''}else if(ch==='\n'){row.push(cell.replace(/\r$/,''));out.push(row);row=[];cell=''}else cell+=ch}
+  if(cell||row.length){row.push(cell.replace(/\r$/,''));out.push(row)}return out.filter(r=>r.some(c=>c.trim()))}
+function impCsv(t){const rows=parseCsv(t);if(rows.length<2){toast('В файле нет строк');return}const H=rows[0].map(h=>h.trim().toLowerCase());
+  const ix=n=>H.findIndex(h=>h.startsWith(n.toLowerCase().slice(0,8)));const g=(r,n)=>{const i=ix(n);return i<0?'':(r[i]||'').trim()};let n=0;
+  rows.slice(1).forEach(r=>{const name=g(r,'Клиент');if(!name)return;const dname=g(r,'Направление');let dir='';
+    if(dname){let d=S.directions.find(d=>d.name.toLowerCase()===dname.toLowerCase());if(!d){d={id:uid(),name:dname};S.directions.push(d)}dir=d.id}
+    S.clients.push({id:uid(),name,dir,billing:/час/i.test(g(r,'Как платит'))?'hourly':'fixed',revenue:num(g(r,'Выручка в месяц')),hours:num(g(r,'Часов в месяц')),rate:num(g(r,'Ставка часа')),contractors:num(g(r,'Подрядчики')),services:num(g(r,'Сервисы и прямые')),cac:num(g(r,'CAC')),lifetime:num(g(r,'Срок жизни, мес')),note:g(r,'Заметка')});n++});
+  S.demo=false;save();render();toast('Добавлено клиентов: '+n)}
+
+/* ---------- помощь ---------- */
+function helpTab(){return`<div class="card help"><h2>Как пользоваться за 5 минут</h2>
+<ol><li>«Данные» → «Начать с пустого шаблона».</li><li>«Настройки»: себестоимость вашего часа, налог, накладные в месяц.</li><li>«Направления»: 2–5 ваших услуг.</li><li>«Клиенты»: каждый клиент – сколько платит, сколько часов съедает, подрядчики и прямые расходы.</li><li>«Река»: смотрите, кто и сколько приносит, и что съедает деньги.</li><li>Раз в месяц обновляйте цифры и сохраняйте JSON-бэкап.</li></ol>
+<h3>Словарь</h3><dl>
+<dt>Выручка</dt><dd>Сколько клиент платит в месяц.</dd>
+<dt>Себестоимость часа</dt><dd>Сколько стоит час вашей или командной работы. Даже если работаете сами – ваш час не бесплатный, иначе маржа врёт.</dd>
+<dt>Маржа</dt><dd>Выручка минус всё, что потрачено именно на этого клиента: время, подрядчики, сервисы, налог.</dd>
+<dt>Маржинальность</dt><dd>Маржа в процентах от выручки. Ниже 20 % – клиент почти ничего не приносит.</dd>
+<dt>Ставка часа по факту</dt><dd>Выручка ÷ часы. Показывает, сколько вы реально зарабатываете за час с этим клиентом, а не по прайсу.</dd>
+<dt>Накладные</dt><dd>Общие расходы бизнеса, которые не привязаны к клиенту. Делятся между клиентами, чтобы видеть результат «после всего».</dd>
+<dt>Загрузка</dt><dd>Часы в работе ÷ доступные часы. Выше 85–90 % – расти можно только поднимая ставку или делегируя.</dd>
+<dt>CAC</dt><dd>Цена привлечения клиента: реклама, комиссии, время на продажу.</dd>
+<dt>LTV</dt><dd>Сколько маржи клиент приносит за всё время: маржа в месяц × срок жизни.</dd>
+<dt>LTV ÷ CAC</dt><dd>Во сколько раз клиент окупает своё привлечение. 3 и выше – хорошо, меньше 1 – привлечение убыточно.</dd>
+<dt>Точка безубыточности</dt><dd>Выручка, при которой маржа покрывает накладные и чистыми получается ноль.</dd></dl>
+<h3>Что считается допущением</h3><p class="hint">Себестоимость часа 1 500 ₽, 120 часов в месяц, налог 6 %, срок жизни 12 мес, пороги маржи 20 и 40 %, накладные делятся по выручке. Всё меняется в «Настройках».</p></div>`}
+
+/* ---------- рендер и события ---------- */
+function render(){renderNav();renderKpis();const m=document.getElementById('main');
+  m.innerHTML=({river:riverTab,clients:clientsTab,dirs:dirsTab,settings:settingsTab,data:dataTab,help:helpTab}[tab])()}
+function refreshLive(){renderKpis();const R=calc();
+  R.cl.forEach(x=>{const h=document.getElementById('ch-'+x.c.id);if(h)h.innerHTML=clientHead(x);const c=document.getElementById('cc-'+x.c.id);if(c)c.innerHTML=clientCalc(x)});
+  const o=document.getElementById('ohTot');if(o)o.textContent=rub(S.overhead.reduce((a,o)=>a+num(o.amount),0));
+  if(tab==='dirs'){} }
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-act]');if(!t)return;
+  if(t.dataset.tab){tab=t.dataset.tab;location.hash=tab;render();window.scrollTo(0,0);return}
+  const a=t.dataset.act,id=t.dataset.id;
+  if(a==='goClients'){tab='clients';render();return}
+  if(a==='addClient'){const c={id:uid(),name:'Новый клиент',dir:S.directions[0]?S.directions[0].id:'',billing:'fixed',revenue:0,hours:0,rate:0,contractors:0,services:0,cac:0,lifetime:0,note:''};S.clients.unshift(c);openId=c.id}
+  if(a==='dupClient'){const c=S.clients.find(c=>c.id===id);const n=Object.assign({},c,{id:uid(),name:c.name+' (копия)'});S.clients.splice(S.clients.indexOf(c)+1,0,n);openId=n.id}
+  if(a==='delClient'){if(!confirm('Удалить клиента?'))return;S.clients=S.clients.filter(c=>c.id!==id)}
+  if(a==='addDir')S.directions.push({id:uid(),name:'Новое направление'});
+  if(a==='delDir'){if(!confirm('Удалить направление? Клиенты останутся «без направления».'))return;S.directions=S.directions.filter(d=>d.id!==id)}
+  if(a==='addOh')S.overhead.push({id:uid(),name:'',amount:0});
+  if(a==='delOh')S.overhead=S.overhead.filter(o=>o.id!==id);
+  if(a==='blank'){if(!confirm('Начать с пустого шаблона? Текущие данные сотрутся – сначала скачайте JSON, если они нужны.'))return;S=blank();toast('Пустой шаблон готов')}
+  if(a==='demo'){if(!confirm('Загрузить пример? Текущие данные заменятся.'))return;S=demo();toast('Загружен пример')}
+  if(a==='expJson'){dl('unit-economics.json',JSON.stringify(S,null,2),'application/json');return}
+  if(a==='expCsv'){expCsv();return}
+  if(a==='tplCsv'){dl('unit-economics-template.csv','\ufeff'+CSVH.join(';')+'\n','text/csv');return}
+  save();render()});
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.dataset.c){const c=S.clients.find(c=>c.id===t.dataset.c);const k=t.dataset.k;c[k]=['name','note','dir','billing'].includes(k)?t.value:t.value;if(S.demo&&k!=='note')S.demo=S.demo;save();
+    if(k==='billing'||k==='dir'){openId=c.id;render()}else refreshLive();return}
+  if(t.dataset.s){S.settings[t.dataset.s]=t.value;save();if(t.dataset.s==='bizName')renderNav();refreshLive();return}
+  if(t.dataset.o){const o=S.overhead.find(o=>o.id===t.dataset.o);o[t.dataset.k]=t.value;save();refreshLive();return}
+  if(t.dataset.d){const d=S.directions.find(d=>d.id===t.dataset.d);d.name=t.value;save();renderKpis();return}});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.s==='allocate'){refreshLive()}
+  if(t.dataset.d){render()}
+  if(t.dataset.imp){const f=t.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{
+    if(t.dataset.imp==='json'){const d=JSON.parse(r.result);if(!d||!Array.isArray(d.clients))throw 0;S=d;normalize();save();render();toast('Данные загружены')}else impCsv(r.result)}catch(err){toast('Не получилось прочитать файл')}};r.readAsText(f,'utf-8')}});
+document.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details.client')&&d.open)openId=d.dataset.id},true);
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.find(t=>t[0]===h)&&h!==tab){tab=h;render()}});
+save();render();
+</script>
+</body>
+</html>
