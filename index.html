@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Инструменты RADEXO</title>
+<meta name="description" content="Простые HTML-инструменты. Работают в браузере, данные остаются у вас.">
+<style>
+:root{
+  --bg:#f6f7f9;--card:#fff;--text:#1b1f24;--muted:#667085;--line:#e4e7ec;--accent:#2563eb;--r:14px;
+}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#171a21;--text:#e8eaee;--muted:#98a2b3;--line:#2a2f3a;--accent:#60a5fa}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:28px 16px 48px}
+h1{font-size:24px;margin:0 0 6px}
+.lead{color:var(--muted);margin:0 0 22px}
+.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 18px 16px;text-decoration:none;color:inherit}
+.card:hover{border-color:var(--accent)}
+.card h2{font-size:18px;margin:0 0 6px}
+.card p{margin:0 0 12px;color:var(--muted);font-size:15px}
+.card .go{display:inline-block;background:var(--accent);color:#fff;padding:8px 13px;border-radius:10px;font-size:14px}
+footer{margin-top:28px;color:var(--muted);font-size:13px}
+footer a{color:inherit}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Инструменты RADEXO</h1>
+    <p class="lead">Простые инструменты в браузере. Данные хранятся только у вас на устройстве, на сервер ничего не уходит.</p>
+    <a class="card" href="river/">
+      <h2>Река денег</h2>
+      <p>Юнит-экономика: клиенты, направления, маржа и куда утекают деньги. Есть пример на вымышленной студии «Маяк» и пустой шаблон под свой бизнес.</p>
+      <span class="go">Открыть</span>
+    </a>
+    <footer>Исходный код: <a href="https://github.com/radexo/unit-river">github.com/radexo/unit-river</a>. Новые инструменты добавляются отдельной папкой и карточкой на этой странице.</footer>
+  </div>
+</body>
+</html>
